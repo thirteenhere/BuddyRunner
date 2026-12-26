@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<!-- buddy-runner-v5-head-straight-high -->
+<!-- buddy-runner-v6-legs-forward-clean-menu -->
 <title>Dino Runner Thirteen — Buddy Runner</title>
 <meta name="description" content="Touchscreen runner: tap to jump, swipe down to slide, swipe sideways to dash. Made with ❤️ by Thirtéèn">
 <style>
@@ -16,13 +16,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#17102e;font-family:sy
 .btn:active{transform:scale(.9)}
 #pauseBtn{top:calc(env(safe-area-inset-top,0px) + 52px);right:10px}
 #muteBtn{top:calc(env(safe-area-inset-top,0px) + 106px);right:10px}
-#panel{position:fixed;z-index:7;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;color:#fff;width:min(92vw,520px);pointer-events:none;text-shadow:0 3px 18px rgba(0,0,0,.55)}
+#panel{position:fixed;z-index:7;left:50%;top:9%;transform:translateX(-50%);text-align:center;color:#fff;width:min(92vw,520px);pointer-events:none;text-shadow:0 3px 18px rgba(0,0,0,.55)}
+#panel.over{top:16%}
 #panel h1{margin:0;font-size:clamp(34px,9vw,64px);letter-spacing:.5px;line-height:1.02}
 #panel h1 span{background:linear-gradient(90deg,#ffd166,#ff7b9c,#7bf1ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 #panel p{margin:12px 0;font-size:clamp(15px,4vw,19px);font-weight:650;line-height:1.45}
-.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
-.chips i{font-style:normal;font-size:11px;font-weight:750;background:rgba(20,12,45,.55);border:1px solid rgba(255,255,255,.28);padding:4px 8px;border-radius:999px}
-#bigBtn{pointer-events:auto;border:0;cursor:pointer;color:#2a1230;background:linear-gradient(90deg,#ffd166,#ff9e6d);font-size:20px;font-weight:900;padding:15px 34px;border-radius:999px;box-shadow:0 10px 30px rgba(255,150,80,.45);transition:transform .12s}
+#bigBtn{pointer-events:auto;border:0;cursor:pointer;color:#2a1230;background:linear-gradient(90deg,#ffd166,#ff9e6d);font-size:22px;font-weight:900;width:72px;height:72px;border-radius:50%;box-shadow:0 10px 30px rgba(255,150,80,.45);transition:transform .12s;margin-top:18px}
+#panel.over #bigBtn{width:auto;height:auto;padding:15px 34px;border-radius:999px;font-size:20px}
 #bigBtn:active{transform:scale(.92,1.08)}
 .hidden{display:none!important}
 #gfxBtn{top:calc(env(safe-area-inset-top,0px) + 160px);right:10px;width:auto;padding:0 14px;font-size:13px;font-weight:800}
@@ -35,26 +35,28 @@ html,body{margin:0;height:100%;overflow:hidden;background:#17102e;font-family:sy
 <canvas id="game"></canvas>
 <div id="hud" class="pill">⭐ 0 &nbsp;·&nbsp; 🏆 0</div>
 <div id="credit" class="pill">Made with ❤️ by Thirtéèn</div>
-<div id="fps" class="pill">60 fps</div>
 <button id="pauseBtn" class="btn" aria-label="Pause">⏸</button>
 <button id="muteBtn" class="btn" aria-label="Sound">🔊</button>
 <button id="gfxBtn" class="btn" aria-label="Graphics quality">🎨 Graphics: High</button>
-<div id="season" class="pill">🌸 Spring</div>
 <div id="gfxMenu" class="hidden" role="dialog" aria-label="Graphics quality"><b>🎨 Graphics</b>
 <button data-gfx="low">Low · max fps</button><button data-gfx="mid">Mid · balanced</button><button data-gfx="high">High · best look</button></div>
 <div id="panel">
-  <h1 id="title">BUDDY<br><span>RUNNER</span></h1>
-  <p id="msg">👆 <b>Tap</b> jump (tap again = double jump)<br>👇 <b>Swipe down</b> slide &nbsp;·&nbsp; 👈👉 <b>Swipe</b> dash<br>Grab ⭐, dodge crates, crystals &amp; drones!</p>
-  <div class="chips" id="chips"></div>
-  <button id="bigBtn">▶ &nbsp;PLAY</button>
+  <h1 id="title">Buddy<br><span>Runner</span></h1>
+  <p id="msg" class="hidden"></p>
+  <button id="bigBtn" aria-label="Play">▶</button>
 </div>
 <script>
 'use strict';
 const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:false});
-const hud=document.getElementById('hud'),fpsEl=document.getElementById('fps'),panel=document.getElementById('panel'),
-title=document.getElementById('title'),msg=document.getElementById('msg'),bigBtn=document.getElementById('bigBtn'),chips=document.getElementById('chips');
-['Color script','Parallax layers','Atmospheric perspective','Inverse kinematics','Squash & stretch','Secondary motion','Procedural wind','Rim lighting','Volumetric light','Particle systems','Hit stop','Bloom']
-.forEach(s=>{const i=document.createElement('i');i.textContent=s;chips.appendChild(i)});
+const hud=document.getElementById('hud'),panel=document.getElementById('panel'),
+title=document.getElementById('title'),msg=document.getElementById('msg'),bigBtn=document.getElementById('bigBtn');
+/* clean main screen: title + animated Buddy + play only; score/graphics appear in game */
+function syncUI(){const menu=state==='menu',play=state==='play';
+  panel.classList.toggle('hidden',play);panel.classList.toggle('over',state==='over');
+  msg.classList.toggle('hidden',menu);
+  hud.classList.toggle('hidden',!play);
+  for(const id of['pauseBtn','muteBtn','gfxBtn'])document.getElementById(id).classList.toggle('hidden',!play);
+  if(!play)document.getElementById('gfxMenu').classList.add('hidden')}
 
 /* ---------- graphics test settings (saved) ---------- */
 const GFX_DEFS=[
@@ -118,7 +120,7 @@ let obstacles=[],coins=[],particles=[],spawnIn=900,coinIn=500;
 const rand=(a,b)=>a+Math.random()*(b-a);
 function reset(){score=0;stars=0;dist=0;speed=400*unit;obstacles=[];coins=[];particles=[];spawnIn=750;coinIn=420;lastMile=0;
   P.x=P.tx=W*0.22;P.y=groundY;P.vy=0;P.jumps=0;P.slide=0;P.sx=P.sy=1;}
-reset();
+reset();syncUI();
 
 /* ---------- audio (tiny synth, no files) ---------- */
 let AC=null;function beep(f,d=.09,type='sine',v=.12,slideTo){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
@@ -133,13 +135,13 @@ function burst(x,y,n,cols,sp=180,life=.6,size=4,grav=500){for(let i=0;i<n&&parti
 function dust(x,y,n=2){n=Math.round(n*gfxVal('dust'));for(let i=0;i<n&&particles.length<220;i++)particles.push({x:x+rand(-8,8),y:y+rand(-3,2),vx:rand(-90,-30),vy:rand(-55,-10),life:rand(.3,.7),max:.7,size:rand(3,8),col:'rgba(255,220,190,.55)',grav:-60})}
 
 /* ---------- actions ---------- */
-function start(){reset();state='play';paused=false;panel.classList.add('hidden');beep(523,.1,'triangle',.12,784)}
+function start(){reset();state='play';paused=false;syncUI();beep(523,.1,'triangle',.12,784)}
 function gameOver(){state='over';hitStop=.09*gfxVal('hitstop');shake=14*gfxVal('hitstop');flash=.5;beep(160,.35,'sawtooth',.16,55);
   burst(P.x,P.y-40*unit,42,['#ffd166','#ff7b9c','#7bf1ff','#ffffff'],320,.9,5);
   if(score>best){best=Math.floor(score);localStorage.setItem('foxrun-best',best)}
-  title.innerHTML='GAME<br><span>OVER</span>';
-  msg.innerHTML=`Score <b>${Math.floor(score)}</b> &nbsp;·&nbsp; ⭐ ${stars} &nbsp;·&nbsp; 🏆 Best ${best}<br>Tap PLAY or press Space to run again`;
-  bigBtn.innerHTML='↻ &nbsp;RUN AGAIN';panel.classList.remove('hidden');chips.classList.add('hidden');}
+  title.innerHTML='Game<br><span>Over</span>';
+  msg.innerHTML=`Score <b>${Math.floor(score)}</b> &nbsp;·&nbsp; ⭐ ${stars} &nbsp;·&nbsp; 🏆 Best ${best}`;
+  bigBtn.innerHTML='↻';syncUI();}
 function jump(){if(state!=='play'||paused)return;
   if(P.y>=groundY-1||P.jumps<2){P.vy=-(P.jumps?760:900)*unit;P.jumps++;P.slide=0;P.sx=.78;P.sy=1.28;
     burst(P.x,P.y,10,['#ffd166','#ffffff'],150,.45,3.5);beep(P.jumps>1?740:560,.11,'triangle',.11,980)}}
@@ -155,6 +157,7 @@ let ts=null;
 addEventListener('pointerdown',e=>{if(e.target.closest('button,input,#gfxMenu'))return;ts={x:e.clientX,y:e.clientY,t:performance.now()}});
 addEventListener('pointerup',e=>{if(!ts||e.target.closest('button,input,#gfxMenu'))return;
   const dx=e.clientX-ts.x,dy=e.clientY-ts.y,adx=Math.abs(dx),ady=Math.abs(dy);ts=null;
+  if(state==='menu'){start();return}
   if(state!=='play'){return}
   if(Math.max(adx,ady)<26)jump();                       // tap
   else if(ady>adx&&dy>0)slide();                        // swipe down
@@ -211,8 +214,6 @@ function drawWeather(){const season=curSeason();if(!weather.length)return;const 
 function update(dt){time+=dt;
   windNow=(Math.sin(time*.7)+Math.sin(time*1.9+2)*.6)*gfxVal('wind'); // gusts -1.6..1.6
   updateWeather(dt);
-  const sName={spring:'🌸 Spring',summer:'☀️ Summer',autumn:'🍂 Autumn',winter:'❄️ Winter',rain:'🌧️ Rain'}[curSeason()];
-  const sEl=document.getElementById('season');if(sEl.textContent!==sName)sEl.textContent=sName;
   if(hitStop>0){hitStop-=dt;return}                     // hit stop: freeze on impact
   const pal=palette(score);
   if(state==='play'&&!paused){
@@ -243,8 +244,11 @@ function update(dt){time+=dt;
       if(!c.got&&Math.hypot(c.x-P.x,c.y-(P.y-42*unit))<52*unit){c.got=true;stars++;score+=25;
         burst(c.x,c.y,14,['#ffd166','#fff3a6','#ffffff'],190,.55,4);beep(1180,.1,'sine',.1,1560)}}
     coins=coins.filter(c=>!c.got&&c.x>-60);
-  }else{ // menu idle run
-    P.x=W*.22;P.y=groundY+Math.sin(time*2.2)*3*unit;P.run+=dt*7;dist+=60*dt;
+  }else if(state==='menu'){ // animated Buddy centre stage on clean main screen
+    P.x=W*.5;P.y=groundY;P.run+=dt*9;dist+=240*unit*dt;
+    if(Math.random()<.4)dust(P.x-24*unit,groundY,1);
+  }else{ // game over: Buddy stops where he fell
+    P.y=Math.min(P.y,groundY);
   }
   // squash & stretch spring back
   P.sx+=(1-P.sx)*Math.min(1,dt*11);P.sy+=(1-P.sy)*Math.min(1,dt*11);
@@ -281,7 +285,7 @@ function drawBuddy(pal){const u=unit,sliding=P.slide>0&&P.y>=groundY-1&&state===
     bg.addColorStop(0,pal.sun.replace('rgb(','rgba(').replace(')',`,${.5*rimA})`));bg.addColorStop(1,'transparent');
     ctx.globalCompositeOperation='lighter';ctx.fillStyle=bg;
     ctx.beginPath();ctx.arc(P.x+30*u,P.y-78*u,125*u,0,6.29);ctx.fill();ctx.globalCompositeOperation='source-over'}
-  ctx.save();ctx.translate(P.x,P.y);ctx.scale(1+(P.sx-1)*sq,1+(P.sy-1)*sq);ctx.rotate(P.lean*sq);
+  ctx.save();ctx.translate(P.x,P.y);const menuScale=state==='menu'?1.45:1;ctx.scale(menuScale*(1+(P.sx-1)*sq),menuScale*(1+(P.sy-1)*sq));ctx.rotate(P.lean*sq);
   if(sliding)ctx.rotate(-.18);
   const air=P.y<groundY-2,bob=air?0:Math.abs(Math.sin(P.run))*4*u;
   const hipY=-(sliding?24:44)*u-bob,shY=hipY-(sliding?8:22)*u;
@@ -290,7 +294,7 @@ function drawBuddy(pal){const u=unit,sliding=P.slide>0&&P.y>=groundY-1&&state===
   for(let s=0;s<2;s++){const ph=P.run+s*Math.PI;let fx,fy;
     if(sliding){fx=(s?36:54)*u;fy=-2*u}
     else if(air){fx=(s?-8:24)*u;fy=-(s?18:6)*u}
-    else{fx=Math.cos(ph)*31*u;fy=-Math.max(0,Math.sin(ph))*21*u}
+    else{fx=Math.cos(ph)*31*u;fy=-Math.max(0,-Math.sin(ph))*21*u} // forward run: foot lifts while swinging front (+x), plants then pushes back (-x); knees bend forward via bend=-1
     if(!GFX.ik.on){fx*=.55;fy*=.4}
     const hipX=(s?-6:6)*u,j=limb(hipX,hipY+6*u,fx,fy,25*u,25*u,12*u,s?suit2:suit,-1);
     stripes(hipX,hipY+6*u,j.kx,j.ky,4.6*u);stripes(j.kx,j.ky,j.fx,j.fy,4.2*u);
@@ -483,7 +487,7 @@ let last=performance.now(),fpsAcc=0,fpsN=0,fpsT=0;
 function frame(now){requestAnimationFrame(frame);
   let dt=(now-last)/1000;last=now;dt=Math.min(dt,1/30);
   fpsAcc+=dt;fpsN++;fpsT+=dt;
-  if(fpsT>=.5){const f=Math.round(fpsN/fpsAcc);fpsEl.textContent=f+' fps';fpsAcc=fpsN=fpsT=0;
+  if(fpsT>=.5){const f=Math.round(fpsN/fpsAcc);fpsAcc=fpsN=fpsT=0;
     // adaptive: drop DPR before dropping effects, recover when headroom returns
     if(f<45&&dprCap>1.25){dprCap=1.25;resize()}else if(f>57&&dprCap<2){dprCap=Math.min(2,dprCap+.25);resize()}}
   update(dt);draw()}
