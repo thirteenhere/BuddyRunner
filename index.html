@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<!-- buddy-runner-v4-buddy-dp-gfx-presets -->
+<!-- buddy-runner-v5-head-straight-high -->
 <title>Dino Runner Thirteen — Buddy Runner</title>
 <meta name="description" content="Touchscreen runner: tap to jump, swipe down to slide, swipe sideways to dash. Made with ❤️ by Thirtéèn">
 <style>
@@ -318,9 +318,14 @@ function drawBuddy(pal){const u=unit,sliding=P.slide>0&&P.y>=groundY-1&&state===
     const j=limb(shX,shY2,hd.x,hd.y,19*u,19*u,10*u,s?suit2:suit,1);
     stripes(shX,shY2,j.kx,j.ky,3.8*u);stripes(j.kx,j.ky,j.fx,j.fy,3.4*u);
     ctx.fillStyle='#ffc9a3';ctx.beginPath();ctx.arc(hd.x,hd.y,6*u,0,6.29);ctx.fill()}
-  // head: Buddy DP sprite (fiery blonde hair, headband, tongue-out grin), bobbing with run
-  const headW=96*u,headH=headW*318/292,hx=14*u,hy=shY-30*u+Math.sin(P.run*2)*2.2*u*sec;
-  ctx.save();ctx.translate(hx,hy);ctx.rotate((sliding?.22:-.06)+Math.sin(P.run)*.035*sec+P.lean*.5);
+  // neck: short visible neck + collar so head sits higher, not sunk into torso
+  ctx.fillStyle='#ffc9a3';ctx.beginPath();ctx.ellipse(11*u,shY-13*u,8*u,15*u,-.08,0,6.29);ctx.fill();
+  ctx.fillStyle='#17141f';ctx.beginPath();ctx.ellipse(10*u,shY-2*u,15*u,7*u,-.08,0,6.29);ctx.fill();
+  ctx.fillStyle='#ffb020';ctx.fillRect(-3*u,shY-5*u,27*u,3*u);
+  // head: Buddy DP sprite, straightened (sprite itself tilts counter-clockwise, counter-rotate clockwise),
+  // raised higher on neck, subtle run bob only
+  const headW=96*u,headH=headW*318/292,hx=14*u,hy=shY-46*u+Math.sin(P.run*2)*1.1*u*sec;
+  ctx.save();ctx.translate(hx,hy);ctx.rotate((sliding?.48:.30)+Math.sin(P.run)*.014*sec+P.lean*.25);
   if(buddyImg.complete&&buddyImg.naturalWidth)ctx.drawImage(buddyImg,-headW/2,-headH/2,headW,headH);
   else{ctx.fillStyle='#ffc9a3';ctx.beginPath();ctx.arc(0,0,30*u,0,6.29);ctx.fill();
     ctx.fillStyle='#ffb020';ctx.beginPath();ctx.arc(0,-14*u,30*u,Math.PI,0);ctx.fill()}
