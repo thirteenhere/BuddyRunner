@@ -1,6 +1,6 @@
-# Dino Runner Thirteen — Buddy Runner
+# Buddy Runner
 
-▶ **Live:** https://thirteenhere.github.io/DinoRunnerThirteen/
+▶ **Live:** https://thirteenhere.github.io/BuddyRunner/
 
 Touchscreen runner (Chrome-Dino style, Buddy DP character design), built applying the 12 game-feel words from the reference reel: color script, parallax layers, atmospheric perspective, inverse kinematics, squash & stretch, secondary motion, procedural wind, rim lighting, volumetric light, particle systems, hit stop, and bloom.
 
