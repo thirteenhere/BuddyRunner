@@ -13,3 +13,6 @@ Touchscreen runner (Chrome-Dino style, original neon-fox design), built applying
 Grab ⭐ stars, dodge crates, crystals and drones. Speed rises, palette/mood changes every 500 points. Portrait + landscape, max-fps canvas.
 
 Made with ❤️ by Thirtéèn
+
+## Graphics test panel
+Tap 🎨: toggle + intensity slider for all 15 graphic elements (atmospheric perspective, parallax, color script, IK hands/limbs, squash & stretch, secondary motion, procedural wind, seasonal weather, rim + backlight, volumetric light, dust, fireflies, bloom, soft shadow, hit stop). Season selector: Auto/Spring/Summer/Autumn/Winter/Rain. Settings saved in browser; defaults tuned for stable 60 fps with adaptive resolution.
